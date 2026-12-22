@@ -53,7 +53,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--pgie-config",
         type=Path,
-        default=Path(__file__).resolve().parent / "face_detector_pgie_config.txt",
+        default=Path(__file__).resolve().parents[1] / "deepstream" / "face_detector_pgie_config.txt",
         help="DeepStream nvinfer config for a face detector",
     )
     parser.add_argument(

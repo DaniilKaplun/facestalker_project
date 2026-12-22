@@ -126,7 +126,7 @@ def main():
     args = parser.parse_args()
     if args.log is None:
         name = 'servo-positions.csv' if args.mode == 'positions' else 'servo-smooth.csv'
-        args.log = Path(__file__).with_name(name)
+        args.log = Path(__file__).resolve().parents[1] / name
     if (any(not math.isfinite(v) or v <= 0 for v in (args.span, args.speed, args.interval))
             or args.interval < 0.01 or args.speed > 300 or args.cycles < 1):
         parser.error('Require positive span, speed <= 300 us/s, interval >= 0.01 s, cycles >= 1.')

@@ -18,3 +18,4 @@ servo-*.log
 /camera-deepstream.log
 /facestalker.log
 /install-dependencies.log
+/facestalker-ros.log

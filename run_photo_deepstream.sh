@@ -10,7 +10,7 @@ ds_root=/opt/nvidia/deepstream/deepstream-9.2
 export LD_LIBRARY_PATH="$ds_root/lib:${LD_LIBRARY_PATH:-}"
 export GST_PLUGIN_PATH="$ds_root/lib/gst-plugins:${GST_PLUGIN_PATH:-}"
 
-config="${DEEPSTREAM_FACE_CONFIG:-$project_dir/face_detector_pgie_config.txt}"
+config="${DEEPSTREAM_FACE_CONFIG:-$project_dir/deepstream/face_detector_pgie_config.txt}"
 python="$project_dir/.venv-deepstream/bin/python"
 
 if [[ ! -f "$config" ]]; then
@@ -20,7 +20,7 @@ elif [[ ! -x "$python" || ! -f "$project_dir/models/yunet.onnx" || ! -f "$projec
   echo "Запустите ярлык «Установить зависимости FaceStalker»."
   result=1
 else
-  "$python" take_photo_deepstream.py --pgie-config "$config" "$@"
+  "$python" src/take_photo_deepstream.py --pgie-config "$config" "$@"
   result=$?
 fi
 

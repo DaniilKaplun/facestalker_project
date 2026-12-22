@@ -1,9 +1,5 @@
-# facestalker_project
-jetson orin nano, keybord mouse, cabels
-micro servo mg90s
-camera
-wireing
-camera ugreen cm831
+# Оборудование и диагностика FaceStalker
+Jetson Orin Nano, камера UGREEN CM831 и микросервоприводы MG90S.
 
 ## Servo sweep on the Jetson
 
@@ -21,7 +17,7 @@ The desktop shortcut "Серва — шаг 10 градусов" starts `sweep_s
 or the terminal closes. A single round trip is:
 
 ```bash
-python3 sweep_servo.py --cycles 1
+python3 src/sweep_servo.py --cycles 1
 ```
 
 The sweep uses `servo_control.py`, physical pin 15, 50 Hz, and saved per-device
@@ -30,9 +26,7 @@ nominal 180-degree scale. These scripts cannot sense the servo's position.
 A process lock prevents concurrent
 servo commands. The sweep log is `servo-sweep.log` (ignored by Git).
 
-Deploy `sweep_servo.py`, `servo_control.py`, `servo_calibration.py`, and `run_servo_sweep.sh` into
-`/home/daniil/facestalker_project`. Copy `sweep-servo.desktop` to the Jetson's
-Desktop and mark the launcher executable. No sudo is needed to run the sweep
+Copy `desktop/sweep-servo.desktop` to the Jetson's Desktop and mark the launcher executable. No sudo is needed to run the sweep
 when the user belongs to the `gpio` group.
 
 ## Servo smoothness diagnostic
@@ -59,7 +53,7 @@ Hardware PWM stays
 active at 50 Hz during each hold; no intermediate position commands are sent.
 This uses the same calibration and process lock as the ramp test.
 Logs are `servo-positions.csv` and `servo-positions.log`.
-Equivalent: `python3 test_servo_smooth.py --mode positions`.
+Equivalent: `python3 src/test_servo_smooth.py --mode positions`.
 
 "Серва — замедленный поворот" uses the same angle sequence with an
 interpolated target speed of 150 nominal degrees/s, 10 ms target updates,
@@ -116,7 +110,7 @@ once (the command prompts for the Ubuntu password):
 Then take a photo:
 
 ```bash
-python3 take_photo.py
+python3 src/take_photo.py
 ```
 
 Photos are saved as timestamped JPEG files in `~/Desktop/photos`. Use
@@ -196,8 +190,7 @@ and all detected faces receive pink (#FF69B4) boxes. Q, Esc, or closing the
 window stops the preview. Logs are saved to `camera-deepstream.log`.
 The wrapper uses the same installed model, parser and Python environment as
 DeepStream photo capture. No additional dependencies are needed.
-Deploy `view_camera_deepstream.py` and `run_camera_deepstream.sh` alongside
-`take_photo_deepstream.py`, and update `view-camera.desktop` on the Desktop.
+Copy `desktop/view-camera.desktop` to the Jetson Desktop to install the shortcut.
 Use `bash run_camera_deepstream.sh --check-frames 120` for a headless inference
 check with measured processing FPS and the maximum detected face count.
 
@@ -213,13 +206,13 @@ loaded once and reused. The preview does not record video.
 It uses the OpenCV dependency from the single project installer.
 
 ```bash
-python3 view_camera.py
+python3 src/view_camera.py
 ```
 
 Override capture settings with `--device`, `--width`, `--height`, or `--fps`.
 Tune face detection with `--face-scale-factor` (default `1.1`) and
 `--face-min-neighbors` (default `5`), as for photo capture.
-Use `python3 view_camera.py --check-frames 10` for a finite camera check
+Use `python3 src/view_camera.py --check-frames 10` for a finite camera check
 over SSH without a graphical display. An ordinary SSH session does not show
 the preview window on Windows; launch the desktop shortcut in Ubuntu to view it.
 Close the preview before running a photo capture because they share the camera.
@@ -227,12 +220,9 @@ Close the preview before running a photo capture because they share the camera.
 ## DeepStream photo capture
 
 The Desktop shortcut "Сделать фото — DeepStream" runs
-`run_photo_deepstream.sh`. It uses `face_detector_pgie_config.txt` in the
-project directory automatically. No configuration path is requested.
+`run_photo_deepstream.sh`. It uses `deepstream/face_detector_pgie_config.txt` automatically. No configuration path is requested.
 The terminal stays open after capture; output is saved to
-`photo-deepstream.log` in the project directory. Deploy the wrapper into
-`/home/daniil/facestalker_project` and `take-photo-deepstream.desktop` onto
-the Jetson Desktop.
+`photo-deepstream.log` in the project directory. Copy `desktop/take-photo-deepstream.desktop` to the Jetson Desktop to install the shortcut.
 
 The default model is OpenCV Zoo YuNet (2023mar ONNX, face class ID 0),
 executed by NVIDIA DeepStream `nvinfer` / TensorRT on the GPU. The included

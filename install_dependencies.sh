@@ -155,7 +155,7 @@ if [[ ! -f "$cuda_include/crt/host_defines.h" ]]; then
   cuda_crt_flags=(-I"$crt_include")
 fi
 g++ -std=c++17 -O2 -shared -fPIC \
-  -I"$ds_include" -I"$cuda_include" "${cuda_crt_flags[@]}" "$project_dir/nvdsinfer_yunet.cpp" \
+  -I"$ds_include" -I"$cuda_include" "${cuda_crt_flags[@]}" "$project_dir/deepstream/nvdsinfer_yunet.cpp" \
   -o "$project_dir/lib/libnvdsinfer_yunet.so"
 # ROS environment hooks may read unset variables.
 set +u

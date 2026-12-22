@@ -14,7 +14,7 @@ else
   # ROS environment hooks may read unset variables.
   set +u
   source /opt/ros/jazzy/setup.bash &&
-    "$project_dir/.venv-deepstream/bin/python" facestalker_ros.py "$@"
+    "$project_dir/.venv-deepstream/bin/python" src/facestalker_ros.py "$@"
   result=$?
 fi
 if [[ "$result" -ne 0 && ! -t 0 ]] && command -v zenity >/dev/null &&

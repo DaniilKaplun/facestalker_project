@@ -128,7 +128,7 @@ def build_parser():
     parser.add_argument('--check-frames', type=int, default=0)
     parser.add_argument('--timeout', type=int, default=300)
     parser.add_argument('--face-class-id', type=int, default=0)
-    parser.add_argument('--pgie-config', type=Path, default=Path(__file__).resolve().parent / 'face_detector_pgie_config.txt')
+    parser.add_argument('--pgie-config', type=Path, default=Path(__file__).resolve().parents[1] / "deepstream" / "face_detector_pgie_config.txt")
     return parser
 
 

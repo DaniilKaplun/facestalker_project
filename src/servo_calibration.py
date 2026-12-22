@@ -5,7 +5,7 @@ import math
 import os
 from pathlib import Path
 
-CALIBRATION_PATH = Path(__file__).with_name('servo_calibration.json')
+CALIBRATION_PATH = Path(__file__).resolve().parents[1] / 'servo_calibration.json'
 SERVO_CALIBRATION_PATHS = {
     15: CALIBRATION_PATH,
     33: CALIBRATION_PATH.with_name('servo_calibration_pin33.json'),

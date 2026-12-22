@@ -11,7 +11,7 @@ if [[ ! -x "$python" ]]; then
   echo 'Запустите ярлык «Установить зависимости FaceStalker».'
   exit 1
 fi
-"$python" view_camera_deepstream.py "$@"
+"$python" src/view_camera_deepstream.py "$@"
 result=$?
 if [[ "$result" -ne 0 && -t 0 ]]; then
   read -r -p 'Ошибка. Нажмите Enter, чтобы закрыть окно…' || true
