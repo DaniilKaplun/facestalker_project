@@ -72,7 +72,7 @@ if [[ "$(dpkg-query -W -f='${db:Status-Status}' ros2-apt-source 2>/dev/null || t
   )
 fi
 
-packages=(ros-jazzy-ros-base ros-jazzy-std-msgs deepstream-9.2 python3-opencv opencv-data python3-tk python3-jetson-gpio python3-numpy
+packages=(ros-jazzy-ros-base ros-jazzy-launch ros-jazzy-std-msgs ros-jazzy-rcl-interfaces deepstream-9.2 python3-opencv opencv-data python3-tk python3-jetson-gpio python3-numpy
   python3-venv python3-dev python3-gi python3-gst-1.0 \
   gir1.2-gstreamer-1.0 gstreamer1.0-tools gstreamer1.0-plugins-good \
   libgstreamer1.0-dev libglib2.0-dev cmake build-essential git)
@@ -168,6 +168,9 @@ import gi
 import numpy as np
 import pyds
 import rclpy
+from rcl_interfaces.srv import GetParameters, SetParametersAtomically
+from launch import LaunchService
+from launch.actions import ExecuteProcess
 from std_msgs.msg import Int64MultiArray
 import tkinter
 import Jetson.GPIO

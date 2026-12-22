@@ -31,6 +31,8 @@ class FaceTracker:
         self.pulse = 1500.0
         self.direction = direction
         self.us_per_degree = (self.maximum - self.minimum) / calibration.travel_degrees
+        self.pid_speed = TRACKING_SPEED_DEG_S
+        self.simple_speed = SIMPLE_SPEED_DEG_S
         self.clock = 0.0
         self.reset()
 
@@ -75,7 +77,7 @@ class FaceTracker:
             elif magnitude >= RESUME_ERROR:
                 self.moving = True
             if self.moving and not use_pid:
-                self.velocity_deg_s = math.copysign(SIMPLE_SPEED_DEG_S, error)
+                self.velocity_deg_s = math.copysign(self.simple_speed, error)
             elif self.moving:
                 if sample_dt > 0 and self.last_error is not None:
                     slope = (error - self.last_error) / sample_dt
@@ -93,11 +95,11 @@ class FaceTracker:
                             or (self.pulse >= self.maximum and pulse_direction > 0))
                 # Conditional integration prevents windup at speed/position limits.
                 unwinding = effective_error * proposed < 0
-                if not at_limit and (abs(proposed) <= TRACKING_SPEED_DEG_S or unwinding):
+                if not at_limit and (abs(proposed) <= self.pid_speed or unwinding):
                     self.integral = candidate
                 raw = p_d + self.ki * self.integral
                 # D brakes motion but must not drive away from the target.
-                self.velocity_deg_s = (max(-TRACKING_SPEED_DEG_S, min(TRACKING_SPEED_DEG_S, raw))
+                self.velocity_deg_s = (max(-self.pid_speed, min(self.pid_speed, raw))
                                        if raw * error > 0 else 0.0)
             self.last_error = error
             self.last_sample_time = sample_time
