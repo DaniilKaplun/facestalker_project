@@ -1,10 +1,10 @@
 # FaceStalker
 
-Камера на Jetson Orin Nano находит самое крупное лицо с помощью DeepStream и YuNet. Два сервопривода поворачивают и наклоняют камеру, чтобы удерживать лицо в центре кадра.
+FaceStalker uses DeepStream and YuNet on a Jetson Orin Nano to detect the largest face in view. Two servos pan and tilt the camera to keep that face centered.
 
-## Установка на Jetson
+## Install on Jetson
 
-Для текущего профиля нужны Ubuntu 24.04, Jetson Linux L4T 39.2 и Python 3.12. Клонируйте репозиторий в каталог, который используют ярлыки, и запустите общий установщик.
+This setup requires Ubuntu 24.04, Jetson Linux L4T 39.2, and Python 3.12. Clone the repository to the path used by the desktop shortcuts, then run the dependency installer.
 
 ```bash
 git clone https://github.com/DaniilKaplun/facestalker_project.git ~/facestalker_project
@@ -12,43 +12,44 @@ cd ~/facestalker_project
 bash install_dependencies.sh
 ```
 
-Установщик проверяет ROS 2 Jazzy, DeepStream и модель YuNet. Для запуска с рабочего стола скопируйте нужные ярлыки. Если GNOME предложит разрешить запуск, выберите **«Разрешить запуск»** в меню ярлыка.
+The installer sets up and verifies ROS 2 Jazzy, DeepStream, and the YuNet model. Copy the shortcuts to your desktop. If GNOME prompts you to trust a shortcut, right-click it and select **Allow Launching**.
 
 ```bash
 install -m 755 desktop/facestalker-ros.desktop ~/Desktop/
 install -m 755 desktop/install-facestalker-dependencies.desktop ~/Desktop/
 ```
 
-Подключение сервоприводов, аппаратный PWM на контактах 15 и 33 и калибровка описаны в [руководстве по оборудованию](docs/components.md).
+See the [hardware guide](docs/components.md) for servo wiring, hardware PWM on physical pins 15 and 33, and calibration.
 
-## Запуск и управление
+## Run FaceStalker
 
-- **FaceStalker ROS 2** открывает диспетчер и запускает камеру и контроллер. В диспетчере ими можно управлять по отдельности и открыть настройки слежения. Из терминала используйте `bash run_facestalker_ros.sh --task-manager`.
-- `bash run_facestalker_ros.sh` запускает камеру и контроллер через ROS 2 Launch без диспетчера. Для проверки без окна добавьте `--check-frames 120`.
-- `bash run_facestalker.sh` запускает обычную версию.
-- В окне камеры `F` включает полноэкранный режим, `P` или пробел переключает PID и простое слежение, `R` и `T` меняют направления поворота и наклона, `Q` или `Esc` закрывает окно.
+- The **FaceStalker ROS 2** shortcut opens the task manager and starts the camera and controller. Use the task manager to start or stop each process and open the tracking settings. The terminal equivalent is `bash run_facestalker_ros.sh --task-manager`.
+- `bash run_facestalker_ros.sh` starts the camera and controller through ROS 2 Launch. Add `--check-frames 120` to test without opening the preview window.
+- `bash run_facestalker.sh` starts the standalone version.
 
-В настройках нажмите **«Считать»**, измените значения и нажмите **«Применить»**. Направления сохраняются в `~/.config/facestalker/directions.json` или в каталоге `$XDG_CONFIG_HOME/facestalker`, если он задан. Коэффициенты PID и скорости, заданные в окне, действуют до перезапуска контроллера.
+In the preview, press `F` to toggle fullscreen, `P` or Space to switch between PID and simple tracking, `R` to reverse pan, and `T` to reverse tilt. Press `Q` or Esc to close the preview.
 
-## Узлы ROS 2
+In the settings window, click **Read** (*Считать*), edit the values, and click **Apply** (*Применить*). The controller saves the directions in `~/.config/facestalker/directions.json`, or under `$XDG_CONFIG_HOME/facestalker` when that variable is set. PID gains and speed settings entered in the window last until the controller restarts.
 
-| Узел | Задача |
+## ROS 2 nodes
+
+| Node | Responsibility |
 |---|---|
-| `facestalker_camera` | Обработка кадров и предпросмотр. Публикует цель в `/facestalker/target` и команды клавиш в `/facestalker/control_key`. |
-| `facestalker_pan_tilt` | Управление обоими PWM-каналами. Публикует состояние в `/facestalker/state` и принимает изменения через сервисы параметров ROS 2. |
-| `facestalker_settings` | Окно параметров PID и простого слежения. |
-| `facestalker_task_manager` | Окно запуска и остановки процессов камеры, контроллера и настроек. |
+| `facestalker_camera` | Processes frames and displays the preview. Publishes the target on `/facestalker/target` and keyboard commands on `/facestalker/control_key`. |
+| `facestalker_pan_tilt` | Drives both PWM channels, publishes feedback on `/facestalker/state`, and accepts changes through ROS 2 parameter services. |
+| `facestalker_settings` | Provides controls for PID and simple tracking. |
+| `facestalker_task_manager` | Starts and stops the camera, controller, and settings processes. |
 
-Узлы работают в отдельных процессах на Jetson. При потере кадров контроллер прекращает корректировать положение через 0,2 секунды и отключает PWM при выходе через 2 секунды.
+Each node runs in a separate process on the Jetson. If frames stop arriving, the controller stops adjusting the servo positions after 0.2 seconds. It exits and disables PWM after 2 seconds.
 
-## Структура репозитория
+## Repository layout
 
-| Путь | Содержимое |
+| Path | Contents |
 |---|---|
-| [`src/`](src/) | Узлы, приложения, обработка кадров и управление сервоприводами. |
-| [`deepstream/`](deepstream/) | Конфигурация детектора, метки и C++-парсер YuNet. |
-| [`desktop/`](desktop/) | Ярлыки Jetson для установки, запуска и диагностики. |
-| [`docs/`](docs/) | Оборудование, калибровка и диагностика. |
-| [`tests/`](tests/) | Автоматические тесты алгоритма слежения. |
+| [`src/`](src/) | Application code, ROS 2 nodes, frame processing, and servo control. |
+| [`deepstream/`](deepstream/) | Detector configuration, labels, and the YuNet C++ parser. |
+| [`desktop/`](desktop/) | Jetson desktop shortcuts for installation, launch, and diagnostics. |
+| [`docs/`](docs/) | Hardware setup, calibration, and troubleshooting. |
+| [`tests/`](tests/) | Automated tracking tests. |
 
-Установщик и команды запуска находятся в корне, чтобы установленные ярлыки сохраняли рабочие пути. На Jetson тесты алгоритма можно запустить командой `PYTHONPATH=src python3 -m unittest discover -s tests`. Диагностика с реальными сервоприводами запускается отдельно через `bash run_servo_smooth.sh`.
+The installer and launch scripts are in the repository root so installed desktop shortcuts can use their existing paths. On the Jetson, run the tracking tests with `PYTHONPATH=src python3 -m unittest discover -s tests`. Run the hardware servo diagnostic with `bash run_servo_smooth.sh`.
